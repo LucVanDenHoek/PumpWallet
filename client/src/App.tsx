@@ -6,6 +6,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Header } from "@/components/Header";
 import { WalletDialog } from "@/components/WalletDialog";
+import { MobileDrawer } from "@/components/MobileDrawer";
 import Home from "@/pages/Home";
 import Dashboard from "@/pages/Dashboard";
 import TokenDetail from "@/pages/TokenDetail";
@@ -109,6 +110,7 @@ function App() {
           />
         </div>
         <Toaster />
+        <MobileDrawer walletAddress={walletAddress} />
       </TooltipProvider>
     </QueryClientProvider>
   );
