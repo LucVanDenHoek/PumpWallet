@@ -18,10 +18,6 @@ externalPort = 80
 localPort = 36941
 externalPort = 3001
 
-[[ports]]
-localPort = 44909
-externalPort = 3000
-
 [env]
 PORT = "5000"
 
@@ -48,3 +44,10 @@ waitForPort = 5000
 
 [agent]
 integrations = ["javascript_websocket:1.0.0"]
+
+[userenv]
+
+[userenv.development]
+VITE_HMR_PROTOCOL = "wss"
+VITE_HMR_HOSTNAME = "localhost"
+VITE_HMR_PORT = "443"

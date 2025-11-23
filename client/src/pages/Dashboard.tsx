@@ -80,8 +80,8 @@ export default function Dashboard({ walletAddress, balance, onBankruptcy }: Dash
             <Skeleton className="h-32 w-full" />
           </CardContent>
         </Card>
-      ) : portfolio ? (
-        <PortfolioOverview portfolio={portfolio} />
+      ) : portfolio && walletAddress ? (
+        <PortfolioOverview portfolio={portfolio} walletAddress={walletAddress} />
       ) : null}
 
       <div className="grid lg:grid-cols-3 gap-8">

@@ -15,6 +15,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.get("/api/tokens", async (_req, res) => {
+    try {
+      const tokens = await storage.getAllTokens();
+      res.json(tokens);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch tokens" });
+    }
+  });
+
   app.get("/api/tokens/trending", async (_req, res) => {
     try {
       const tokens = await storage.getAllTokens();
