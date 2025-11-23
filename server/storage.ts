@@ -146,10 +146,10 @@ export class MemStorage implements IStorage {
         const txVolume = parseFloat(insertTransaction.amount);
         
         // Price impact: buy increases price, sell decreases price
-        // Higher impact factor makes $5 trades have meaningful price changes
+        // 1% impact per $100 traded: (amount / supply) * 0.01 * 100 = 1%
         const priceImpact = insertTransaction.type === 'buy' 
-          ? (txVolume / parseFloat(token.supply)) * 0.02  // 2% impact per transaction (significant)
-          : -(txVolume / parseFloat(token.supply)) * 0.02;
+          ? (txVolume / parseFloat(token.supply)) * 0.01  // 1% impact factor
+          : -(txVolume / parseFloat(token.supply)) * 0.01;
         
         const oldPrice = history.price;
         const newPrice = oldPrice * (1 + priceImpact);

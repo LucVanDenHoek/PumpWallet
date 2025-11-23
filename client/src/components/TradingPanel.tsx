@@ -24,12 +24,12 @@ export function TradingPanel({ token, walletAddress, onTrade, isPending }: Tradi
   const buyTotal = buyAmount ? (parseFloat(buyAmount) * price).toFixed(2) : "0.00";
   const sellTotal = sellAmount ? (parseFloat(sellAmount) * price).toFixed(2) : "0.00";
   
-  // Calculate price impact: (volume / supply) * 0.02 * 100 to get percentage
-  // 0.02 = 2% impact factor means a $5 trade has roughly $5-10 impact depending on supply
+  // Calculate price impact: (volume / supply) * 0.01 * 100 to get percentage
+  // 0.01 = 1% impact factor means every $100 traded causes 1% price movement
   const buyTxAmount = buyAmount ? parseFloat(buyAmount) : 0;
   const sellTxAmount = sellAmount ? parseFloat(sellAmount) : 0;
-  const buyImpact = buyTxAmount > 0 ? ((buyTxAmount / supply) * 0.02 * 100).toFixed(2) : "0";
-  const sellImpact = sellTxAmount > 0 ? ((sellTxAmount / supply) * 0.02 * 100).toFixed(2) : "0";
+  const buyImpact = buyTxAmount > 0 ? ((buyTxAmount / supply) * 0.01 * 100).toFixed(2) : "0";
+  const sellImpact = sellTxAmount > 0 ? ((sellTxAmount / supply) * 0.01 * 100).toFixed(2) : "0";
 
   const handleBuy = () => {
     if (buyAmount && parseFloat(buyAmount) > 0) {
