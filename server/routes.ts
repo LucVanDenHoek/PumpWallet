@@ -114,7 +114,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     });
   });
 
-  // Broadcast current token prices to all connected WebSocket clients every 2 seconds
+  // Broadcast current token prices to all connected WebSocket clients every 5 seconds
   setInterval(async () => {
     const tokens = await storage.getAllTokens();
     
@@ -135,7 +135,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       });
     }
-  }, 2000);
+  }, 5000);
 
   return httpServer;
 }
