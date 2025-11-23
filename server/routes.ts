@@ -114,29 +114,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
     });
   });
 
-  // Simulate price updates every 3 seconds
+  // Broadcast current token prices to all connected WebSocket clients every 2 seconds
   setInterval(async () => {
     const tokens = await storage.getAllTokens();
     
     for (const token of tokens) {
       const currentPrice = parseFloat(token.currentPrice);
-      const volatility = 0.02;
-      const change = (Math.random() - 0.5) * 2 * volatility;
-      const newPrice = currentPrice * (1 + change);
-      
-      const current24hChange = parseFloat(token.priceChange24h);
-      const new24hChange = current24hChange + (Math.random() - 0.5) * 2;
-
-      await storage.updateTokenPrice(
-        token.id,
-        newPrice.toFixed(4),
-        new24hChange.toFixed(2)
-      );
+      const change24h = parseFloat(token.priceChange24h);
 
       const priceUpdate: PriceUpdate = {
         tokenId: token.id,
-        price: newPrice,
-        change24h: new24hChange,
+        price: currentPrice,
+        change24h: change24h,
         timestamp: Date.now(),
       };
 
@@ -146,7 +135,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       });
     }
-  }, 3000);
+  }, 2000);
 
   return httpServer;
 }

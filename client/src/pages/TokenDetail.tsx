@@ -55,22 +55,40 @@ export default function TokenDetail({ walletAddress, updateBalance }: TokenDetai
   useEffect(() => {
     if (!token) return;
 
-    const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
-    const wsUrl = `${protocol}//${window.location.host}/ws`;
-    const ws = new WebSocket(wsUrl);
+    try {
+      const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
+      const host = window.location.host || `${window.location.hostname}:${window.location.port || (protocol === "wss:" ? 443 : 80)}`;
+      const wsUrl = `${protocol}//${host}/ws`;
+      
+      const ws = new WebSocket(wsUrl);
 
-    ws.onopen = () => {
-      ws.send(JSON.stringify({ type: 'subscribe', tokenId: id }));
-    };
+      ws.onopen = () => {
+        ws.send(JSON.stringify({ type: 'subscribe', tokenId: id }));
+      };
 
-    ws.onmessage = (event) => {
-      const update: PriceUpdate = JSON.parse(event.data);
-      if (update.tokenId === id) {
-        setPriceUpdates(prev => [...prev.slice(-99), update]);
-      }
-    };
+      ws.onmessage = (event) => {
+        try {
+          const update: PriceUpdate = JSON.parse(event.data);
+          if (update.tokenId === id) {
+            setPriceUpdates(prev => [...prev.slice(-99), update]);
+          }
+        } catch (error) {
+          console.error('Failed to parse price update:', error);
+        }
+      };
 
-    return () => ws.close();
+      ws.onerror = (error) => {
+        console.error('WebSocket error:', error);
+      };
+
+      return () => {
+        if (ws.readyState === WebSocket.OPEN) {
+          ws.close();
+        }
+      };
+    } catch (error) {
+      console.error('Failed to connect to WebSocket:', error);
+    }
   }, [id, token]);
 
   const handleTrade = (type: 'buy' | 'sell', amount: number) => {

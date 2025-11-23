@@ -24,11 +24,13 @@ export class MemStorage implements IStorage {
   private tokens: Map<string, Token>;
   private transactions: Map<string, Transaction>;
   private holdings: Map<string, Holding>;
+  private tokenPriceHistory: Map<string, { price: number; volume: number; lastUpdate: number }>;
 
   constructor() {
     this.tokens = new Map();
     this.transactions = new Map();
     this.holdings = new Map();
+    this.tokenPriceHistory = new Map();
     this.seedData();
   }
 
@@ -62,16 +64,18 @@ export class MemStorage implements IStorage {
 
     sampleTokens.forEach(token => {
       const id = randomUUID();
+      const price = Math.random() * 10 + 0.5;
       const fullToken: Token = {
         ...token,
         id,
-        currentPrice: (Math.random() * 10 + 0.5).toFixed(4),
-        marketCap: (Math.random() * 10000000 + 100000).toFixed(0),
-        volume24h: (Math.random() * 1000000 + 10000).toFixed(0),
-        priceChange24h: ((Math.random() - 0.5) * 50).toFixed(2),
+        currentPrice: price.toFixed(4),
+        marketCap: (parseFloat(token.supply) * price).toFixed(0),
+        volume24h: "0",
+        priceChange24h: "0",
         createdAt: new Date(),
       };
       this.tokens.set(id, fullToken);
+      this.tokenPriceHistory.set(id, { price, volume: 0, lastUpdate: Date.now() });
     });
   }
 
@@ -130,6 +134,38 @@ export class MemStorage implements IStorage {
 
     if (insertTransaction.type === 'sell' && txAmount > currentAmount) {
       throw new Error('Insufficient token balance');
+    }
+
+    // Update price based on transaction impact
+    const token = this.tokens.get(insertTransaction.tokenId);
+    if (token) {
+      const history = this.tokenPriceHistory.get(insertTransaction.tokenId);
+      if (history) {
+        const txValue = parseFloat(insertTransaction.total);
+        const txVolume = parseFloat(insertTransaction.amount);
+        
+        // Price impact: buy increases price, sell decreases price
+        const priceImpact = insertTransaction.type === 'buy' 
+          ? (txVolume / parseFloat(token.supply)) * 0.001  // 0.1% max impact per transaction
+          : -(txVolume / parseFloat(token.supply)) * 0.001;
+        
+        const oldPrice = history.price;
+        const newPrice = oldPrice * (1 + priceImpact);
+        
+        // Update token price
+        const priceChange = ((newPrice - oldPrice) / oldPrice * 100);
+        const oldChange24h = parseFloat(token.priceChange24h);
+        const new24hChange = oldChange24h + priceChange;
+        
+        history.price = newPrice;
+        history.volume += txVolume;
+        history.lastUpdate = Date.now();
+        
+        token.currentPrice = newPrice.toFixed(4);
+        token.priceChange24h = new24hChange.toFixed(2);
+        token.marketCap = (parseFloat(token.supply) * newPrice).toFixed(0);
+        token.volume24h = history.volume.toFixed(0);
+      }
     }
 
     const id = randomUUID();
