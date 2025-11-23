@@ -63,7 +63,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const validatedData = insertTransactionSchema.parse(req.body);
       const transaction = await storage.createTransaction(validatedData);
-      res.status(201).json(transaction);
+      // Return both transaction and updated token price
+      const updatedToken = await storage.getToken(transaction.tokenId);
+      res.status(201).json({ transaction, token: updatedToken });
     } catch (error: any) {
       if (error.message === 'Insufficient token balance') {
         return res.status(400).json({ error: 'Insufficient token balance to sell' });

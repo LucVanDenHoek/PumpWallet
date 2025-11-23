@@ -34,8 +34,10 @@ export default function TokenDetail({ walletAddress, updateBalance }: TokenDetai
       return await res.json();
     },
     onSuccess: (data: any) => {
-      const total = parseFloat(data.total);
-      updateBalance(data.type === 'buy' ? -total : total);
+      const total = parseFloat(data.transaction.total);
+      updateBalance(data.transaction.type === 'buy' ? -total : total);
+      // Update token query with new price immediately
+      queryClient.setQueryData(['/api/tokens', id], data.token);
       queryClient.invalidateQueries({ queryKey: ['/api/portfolio', walletAddress] });
       queryClient.invalidateQueries({ queryKey: ['/api/transactions', walletAddress] });
       toast({
