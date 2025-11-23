@@ -4,8 +4,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { useState } from "react";
+import { apiRequest, queryClient } from "@/lib/queryClient";
 import type { PortfolioData, Token } from "@shared/schema";
 
 interface SwapDialogProps {
@@ -23,6 +24,68 @@ export function SwapDialog({ open, onOpenChange, portfolio, walletAddress }: Swa
 
   const { data: allTokens } = useQuery<Token[]>({
     queryKey: ['/api/tokens'],
+  });
+
+  const swapMutation = useMutation({
+    mutationFn: async () => {
+      const fromHolding = portfolio.holdings.find(h => h.token.id === fromToken);
+      const toTokenData = allTokens?.find(t => t.id === toToken);
+      
+      if (!fromHolding || !toTokenData) throw new Error('Token not found');
+      
+      const sellAmount = parseFloat(amount);
+      const sellPrice = parseFloat(fromHolding.token.currentPrice);
+      const sellTotal = sellAmount * sellPrice;
+
+      // Sell the "from" token
+      await apiRequest('POST', '/api/transactions', {
+        tokenId: fromToken,
+        type: 'sell',
+        amount: amount,
+        price: fromHolding.token.currentPrice,
+        total: sellTotal.toString(),
+        walletAddress,
+      });
+
+      // Get updated token price for "to" token
+      const updatedToToken = await (await apiRequest('GET', `/api/tokens/${toToken}`)).json();
+      const toBuyPrice = parseFloat(updatedToToken.currentPrice);
+      const toBuyAmount = sellTotal / toBuyPrice;
+
+      // Buy the "to" token
+      await apiRequest('POST', '/api/transactions', {
+        tokenId: toToken,
+        type: 'buy',
+        amount: toBuyAmount.toString(),
+        price: updatedToToken.currentPrice,
+        total: sellTotal.toString(),
+        walletAddress,
+      });
+
+      return { fromToken: fromHolding.token, toToken: toTokenData, amount };
+    },
+    onSuccess: (data: any) => {
+      queryClient.invalidateQueries({ queryKey: ['/api/portfolio', walletAddress] });
+      queryClient.invalidateQueries({ queryKey: ['/api/transactions', walletAddress] });
+      queryClient.invalidateQueries({ queryKey: ['/api/tokens'] });
+      
+      toast({
+        title: "Swap successful!",
+        description: `Swapped ${data.amount} ${data.fromToken.symbol}`,
+      });
+      
+      setFromToken("");
+      setToToken("");
+      setAmount("");
+      onOpenChange(false);
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Swap failed",
+        description: error.message || "Unable to complete swap",
+        variant: "destructive",
+      });
+    },
   });
 
   const handleSwap = () => {
@@ -45,18 +108,15 @@ export function SwapDialog({ open, onOpenChange, portfolio, walletAddress }: Swa
       return;
     }
 
-    toast({
-      title: "Swapped!",
-      description: `Swapped ${amount} ${fromHolding.token.symbol} for ${toToken}`,
-    });
-    setFromToken("");
-    setToToken("");
-    setAmount("");
-    onOpenChange(false);
+    swapMutation.mutate();
   };
 
   const fromHolding = portfolio.holdings.find(h => h.token.id === fromToken);
+  const toTokenData = allTokens?.find(t => t.id === toToken);
   const availableTokens = allTokens?.filter(t => portfolio.holdings.every(h => h.token.id !== t.id)) || [];
+  const estimatedOutput = fromHolding && toTokenData
+    ? (parseFloat(amount || "0") * parseFloat(fromHolding.token.currentPrice)) / parseFloat(toTokenData.currentPrice)
+    : 0;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -116,8 +176,20 @@ export function SwapDialog({ open, onOpenChange, portfolio, walletAddress }: Swa
             </Select>
           </div>
 
-          <Button onClick={handleSwap} className="w-full" data-testid="button-swap-confirm">
-            Swap
+          {estimatedOutput > 0 && (
+            <div className="bg-secondary p-3 rounded text-sm">
+              <p className="text-muted-foreground">You will receive:</p>
+              <p className="font-semibold">{estimatedOutput.toFixed(2)} {toTokenData?.symbol}</p>
+            </div>
+          )}
+
+          <Button 
+            onClick={handleSwap} 
+            className="w-full" 
+            data-testid="button-swap-confirm"
+            disabled={swapMutation.isPending}
+          >
+            {swapMutation.isPending ? "Swapping..." : "Swap"}
           </Button>
         </div>
       </DialogContent>

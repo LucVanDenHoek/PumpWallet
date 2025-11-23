@@ -48,6 +48,3 @@ integrations = ["javascript_websocket:1.0.0"]
 [userenv]
 
 [userenv.development]
-VITE_HMR_PROTOCOL = "wss"
-VITE_HMR_HOSTNAME = "localhost"
-VITE_HMR_PORT = "443"
