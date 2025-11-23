@@ -15,6 +15,7 @@ export interface IStorage {
   // Holdings operations
   getHoldingsByWallet(walletAddress: string): Promise<Holding[]>;
   updateHolding(walletAddress: string, tokenId: string, amount: string): Promise<void>;
+  clearHoldingsByWallet(walletAddress: string): Promise<void>;
 
   // Portfolio
   getPortfolio(walletAddress: string): Promise<PortfolioData>;
@@ -209,6 +210,16 @@ export class MemStorage implements IStorage {
       };
       this.holdings.set(id, holding);
     }
+  }
+
+  async clearHoldingsByWallet(walletAddress: string): Promise<void> {
+    const toDelete: string[] = [];
+    this.holdings.forEach((holding, key) => {
+      if (holding.walletAddress === walletAddress) {
+        toDelete.push(key);
+      }
+    });
+    toDelete.forEach(key => this.holdings.delete(key));
   }
 
   async getPortfolio(walletAddress: string): Promise<PortfolioData> {

@@ -82,6 +82,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Bankruptcy endpoint - clear all holdings
+  app.post("/api/bankruptcy", async (req, res) => {
+    try {
+      const { walletAddress } = req.body;
+      if (!walletAddress) {
+        return res.status(400).json({ error: "Wallet address required" });
+      }
+      await storage.clearHoldingsByWallet(walletAddress);
+      res.json({ message: "Bankruptcy processed", balance: 1000 });
+    } catch (error) {
+      res.status(500).json({ error: "Failed to process bankruptcy" });
+    }
+  });
+
   const httpServer = createServer(app);
 
   // WebSocket server for real-time price updates

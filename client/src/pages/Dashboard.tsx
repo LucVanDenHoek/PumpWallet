@@ -5,14 +5,18 @@ import { TransactionList } from "@/components/TransactionList";
 import { TokenCard } from "@/components/TokenCard";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { TrendingUp } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { TrendingUp, AlertTriangle } from "lucide-react";
 import type { PortfolioData, Token, Transaction } from "@shared/schema";
 
 interface DashboardProps {
   walletAddress: string | null;
+  balance: number;
+  onBankruptcy: () => void;
 }
 
-export default function Dashboard({ walletAddress }: DashboardProps) {
+export default function Dashboard({ walletAddress, balance, onBankruptcy }: DashboardProps) {
   const { data: portfolio, isLoading: portfolioLoading } = useQuery<PortfolioData>({
     queryKey: ['/api/portfolio', walletAddress],
     enabled: !!walletAddress,
@@ -49,6 +53,26 @@ export default function Dashboard({ walletAddress }: DashboardProps) {
         <h1 className="font-serif text-4xl font-bold mb-2">Portfolio</h1>
         <p className="text-muted-foreground">Track your tokens and transactions</p>
       </div>
+
+      {balance < 25 && (
+        <Alert variant="destructive">
+          <AlertTriangle className="h-4 w-4" />
+          <AlertDescription className="ml-2">
+            <div className="flex items-center justify-between">
+              <span>Balance below $25 - You can declare bankruptcy to lose all holdings and restart with $1,000</span>
+              <Button 
+                size="sm"
+                variant="destructive"
+                onClick={onBankruptcy}
+                className="ml-4"
+                data-testid="button-declare-bankruptcy"
+              >
+                Declare Bankruptcy
+              </Button>
+            </div>
+          </AlertDescription>
+        </Alert>
+      )}
 
       {portfolioLoading ? (
         <Card>

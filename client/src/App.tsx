@@ -15,7 +15,7 @@ import NotFound from "@/pages/not-found";
 
 function App() {
   const [walletAddress, setWalletAddress] = useState<string | null>(null);
-  const [balance, setBalance] = useState(10000);
+  const [balance, setBalance] = useState(10000000);
   const [walletDialogOpen, setWalletDialogOpen] = useState(false);
 
   useEffect(() => {
@@ -27,7 +27,7 @@ function App() {
     if (savedBalance) {
       setBalance(parseFloat(savedBalance));
     } else {
-      localStorage.setItem('walletBalance', '10000');
+      localStorage.setItem('walletBalance', '10000000');
     }
   }, []);
 
@@ -39,17 +39,34 @@ function App() {
     setWalletAddress(address);
     localStorage.setItem('walletAddress', address);
     if (!localStorage.getItem('walletBalance')) {
-      setBalance(10000);
-      localStorage.setItem('walletBalance', '10000');
+      setBalance(10000000);
+      localStorage.setItem('walletBalance', '10000000');
     }
   };
 
   const updateBalance = (amount: number) => {
     setBalance(prev => {
       const newBalance = prev + amount;
-      localStorage.setItem('walletBalance', newBalance.toString());
-      return newBalance;
+      // Prevent going negative
+      const finalBalance = Math.max(0, newBalance);
+      localStorage.setItem('walletBalance', finalBalance.toString());
+      return finalBalance;
     });
+  };
+
+  const handleBankruptcy = async () => {
+    if (!walletAddress || balance >= 25) return;
+    try {
+      await fetch('/api/bankruptcy', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ walletAddress }),
+      });
+      setBalance(1000);
+      localStorage.setItem('walletBalance', '1000');
+    } catch (error) {
+      console.error('Bankruptcy failed:', error);
+    }
   };
 
   const openWalletDialog = () => {
@@ -71,7 +88,7 @@ function App() {
                 <Home onConnectWallet={openWalletDialog} />
               </Route>
               <Route path="/dashboard">
-                <Dashboard walletAddress={walletAddress} />
+                <Dashboard walletAddress={walletAddress} balance={balance} onBankruptcy={handleBankruptcy} />
               </Route>
               <Route path="/token/:id">
                 <TokenDetail walletAddress={walletAddress} updateBalance={updateBalance} />
