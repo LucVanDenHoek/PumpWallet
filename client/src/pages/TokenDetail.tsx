@@ -13,6 +13,8 @@ import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import type { Token, PriceUpdate, InsertTransaction } from "@shared/schema";
 
+type Timeframe = '1h' | '4h' | '1d' | '1m' | '6m' | '1y' | '5y' | 'full';
+
 interface TokenDetailProps {
   walletAddress: string | null;
   updateBalance: (amount: number) => void;
@@ -22,6 +24,7 @@ export default function TokenDetail({ walletAddress, updateBalance }: TokenDetai
   const { id } = useParams();
   const { toast } = useToast();
   const [priceUpdates, setPriceUpdates] = useState<PriceUpdate[]>([]);
+  const [selectedTimeframe, setSelectedTimeframe] = useState<Timeframe>('full');
 
   const { data: token, isLoading } = useQuery<Token>({
     queryKey: ['/api/tokens', id],

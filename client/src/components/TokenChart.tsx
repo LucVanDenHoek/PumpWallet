@@ -1,6 +1,6 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useMemo } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Button } from "@/components/ui/button";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 import { TrendingUp, TrendingDown } from "lucide-react";
 import type { Token, PriceUpdate } from "@shared/schema";
@@ -10,10 +10,10 @@ interface TokenChartProps {
   priceUpdates: PriceUpdate[];
 }
 
-type Timeframe = '1H' | '4H' | '1D' | '1W';
+type Timeframe = '1h' | '4h' | '1d' | '1m' | '6m' | '1y' | '5y' | 'full';
 
 export function TokenChart({ token, priceUpdates }: TokenChartProps) {
-  const [timeframe, setTimeframe] = useState<Timeframe>('1H');
+  const [timeframe, setTimeframe] = useState<Timeframe>('1d');
   const price = parseFloat(token.currentPrice);
   const priceChange = parseFloat(token.priceChange24h);
   const isPositive = priceChange >= 0;
@@ -29,11 +29,15 @@ export function TokenChart({ token, priceUpdates }: TokenChartProps) {
     }
 
     const now = Date.now();
-    const timeRanges = {
-      '1H': 60 * 60 * 1000,
-      '4H': 4 * 60 * 60 * 1000,
-      '1D': 24 * 60 * 60 * 1000,
-      '1W': 7 * 24 * 60 * 60 * 1000,
+    const timeRanges: Record<Timeframe, number> = {
+      '1h': 60 * 60 * 1000,
+      '4h': 4 * 60 * 60 * 1000,
+      '1d': 24 * 60 * 60 * 1000,
+      '1m': 30 * 24 * 60 * 60 * 1000,
+      '6m': 6 * 30 * 24 * 60 * 60 * 1000,
+      '1y': 365 * 24 * 60 * 60 * 1000,
+      '5y': 5 * 365 * 24 * 60 * 60 * 1000,
+      'full': Infinity,
     };
 
     const cutoff = now - timeRanges[timeframe];
@@ -45,6 +49,18 @@ export function TokenChart({ token, priceUpdates }: TokenChartProps) {
       timestamp: update.timestamp,
     }));
   }, [priceUpdates, timeframe, price]);
+
+  const timeframes: Timeframe[] = ['1h', '4h', '1d', '1m', '6m', '1y', '5y', 'full'];
+  const timeframeLabels: Record<Timeframe, string> = {
+    '1h': '1H',
+    '4h': '4H',
+    '1d': '1D',
+    '1m': '1M',
+    '6m': '6M',
+    '1y': '1Y',
+    '5y': '5Y',
+    'full': 'Full',
+  };
 
   return (
     <Card>
@@ -65,14 +81,20 @@ export function TokenChart({ token, priceUpdates }: TokenChartProps) {
             </div>
           </div>
 
-          <Tabs value={timeframe} onValueChange={(v) => setTimeframe(v as Timeframe)}>
-            <TabsList>
-              <TabsTrigger value="1H" className="text-xs" data-testid="tab-1h">1H</TabsTrigger>
-              <TabsTrigger value="4H" className="text-xs" data-testid="tab-4h">4H</TabsTrigger>
-              <TabsTrigger value="1D" className="text-xs" data-testid="tab-1d">1D</TabsTrigger>
-              <TabsTrigger value="1W" className="text-xs" data-testid="tab-1w">1W</TabsTrigger>
-            </TabsList>
-          </Tabs>
+          <div className="flex flex-wrap gap-2 justify-end">
+            {timeframes.map((tf) => (
+              <Button
+                key={tf}
+                variant={timeframe === tf ? 'default' : 'outline'}
+                size="sm"
+                onClick={() => setTimeframe(tf)}
+                className="text-xs"
+                data-testid={`button-timeframe-${tf}`}
+              >
+                {timeframeLabels[tf]}
+              </Button>
+            ))}
+          </div>
         </div>
       </CardHeader>
       <CardContent>
