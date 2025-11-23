@@ -1,6 +1,6 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { ArrowUpRight, ArrowDownLeft, Clock } from "lucide-react";
+import { ArrowUpRight, ArrowDownLeft, Clock, Coins } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import type { Transaction } from "@shared/schema";
 
@@ -66,9 +66,10 @@ export function TransactionList({ transactions }: TransactionListProps) {
                   </div>
 
                   <div className="text-right">
-                    <p className="font-bold tabular-nums">
+                    <div className="flex items-center justify-end gap-1 font-bold tabular-nums mb-1">
+                      <Coins className="h-4 w-4 text-primary" />
                       ${parseFloat(tx.total).toLocaleString()}
-                    </p>
+                    </div>
                     <p className="text-xs text-muted-foreground tabular-nums">
                       @ ${parseFloat(tx.price).toFixed(4)}
                     </p>

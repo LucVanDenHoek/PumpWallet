@@ -2,6 +2,7 @@ import { Wallet, TrendingUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Link } from "wouter";
+import logoUrl from "@assets/de93aa8ed_logo_1763926144062.png";
 
 interface HeaderProps {
   walletAddress: string | null;
@@ -14,9 +15,7 @@ export function Header({ walletAddress, balance, onConnect }: HeaderProps) {
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
       <div className="container flex h-16 items-center justify-between px-4 md:px-6">
         <Link href="/" className="flex items-center gap-2 hover-elevate active-elevate-2 px-3 py-2 rounded-md">
-          <div className="flex h-9 w-9 items-center justify-center rounded-md bg-primary">
-            <TrendingUp className="h-5 w-5 text-primary-foreground" />
-          </div>
+          <img src={logoUrl} alt="PumpWallet" className="h-9 w-9 rounded-md" />
           <span className="font-serif text-xl font-bold">PumpWallet</span>
         </Link>
 

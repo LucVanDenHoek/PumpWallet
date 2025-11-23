@@ -1,7 +1,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
-import { TrendingUp, TrendingDown } from "lucide-react";
+import { TrendingUp, TrendingDown, Coins } from "lucide-react";
 import { Link } from "wouter";
 import type { PortfolioData } from "@shared/schema";
 
@@ -63,9 +63,10 @@ export function HoldingsList({ portfolio }: HoldingsListProps) {
                     </div>
 
                     <div className="text-right">
-                      <p className="text-lg font-bold tabular-nums">
+                      <div className="flex items-center justify-end gap-1 text-lg font-bold tabular-nums mb-1">
+                        <Coins className="h-5 w-5 text-primary" />
                         ${holding.value.toLocaleString()}
-                      </p>
+                      </div>
                       <div className={`flex items-center gap-1 text-sm font-semibold justify-end ${isPositive ? 'text-green-600 dark:text-green-500' : 'text-red-600 dark:text-red-500'}`}>
                         {isPositive ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}
                         <span>
